@@ -1,0 +1,114 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Mini Twitter</title>
+    <style>
+      body {
+        font-family: Arial;
+        max-width: 600px;
+        margin: auto;
+      }
+      input,
+      button {
+        padding: 10px;
+        margin: 5px;
+        width: 100%;
+      }
+      .post {
+        border: 1px solid #ddd;
+        padding: 10px;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h2>Mini Twitter (Single File)</h2>
+
+    <input id="username" placeholder="username" />
+    <input id="password" placeholder="password" />
+    <button onclick="signup()">Signup</button>
+    <button onclick="login()">Login</button>
+
+    <hr />
+
+    <textarea id="postText" placeholder="Write post"></textarea>
+    <button onclick="createPost()">Post</button>
+
+    <div id="feed"></div>
+
+    <script>
+      let currentUser = null;
+      let posts = [];
+      let users = [];
+
+      // SIGNUP
+      function signup() {
+        const u = username.value;
+        const p = password.value;
+
+        if (users.find((x) => x.username === u)) {
+          alert("User exists");
+          return;
+        }
+
+        users.push({ username: u, password: p });
+        alert("User created");
+      }
+
+      // LOGIN
+      function login() {
+        const u = username.value;
+        const p = password.value;
+
+        const user = users.find((x) => x.username === u && x.password === p);
+
+        if (!user) {
+          alert("Wrong login");
+          return;
+        }
+
+        currentUser = user;
+        alert("Logged in as " + u);
+      }
+
+      // CREATE POST
+      function createPost() {
+        if (!currentUser) {
+          alert("Login first");
+          return;
+        }
+
+        posts.unshift({
+          user: currentUser.username,
+          text: postText.value,
+          likes: 0,
+        });
+
+        postText.value = "";
+        render();
+      }
+
+      // LIKE
+      function like(index) {
+        posts[index].likes++;
+        render();
+      }
+
+      // RENDER
+      function render() {
+        feed.innerHTML = "";
+
+        posts.forEach((p, i) => {
+          feed.innerHTML += `
+      <div class="post">
+        <b>@${p.user}</b>
+        <p>${p.text}</p>
+        <button onclick="like(${i})">❤️ ${p.likes}</button>
+      </div>
+    `;
+        });
+      }
+    </script>
+  </body>
+</html>
